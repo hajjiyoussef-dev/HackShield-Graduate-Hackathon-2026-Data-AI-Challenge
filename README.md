@@ -73,3 +73,38 @@ Une implementation locale est acceptable. Les services suivants sont facultatifs
 ## Licence des donnees
 
 Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+
+## VeriClaim frontend
+
+From the repository root, use Node.js 20 or newer:
+
+```sh
+cd frontend
+npm install
+npm run dev
+```
+
+Open the URL printed by Vite. Select a demo case, click **Load sample claim**,
+then click **Analyze claim**. Mock mode is on by default:
+
+| Demo case | Expected result |
+| --- | --- |
+| 001 | Covered, €1,550 eligible |
+| 002 | Needs review, unknown fraud risk |
+| 003 | Needs review, fraud-review route and two risk indicators |
+| 004 | Not covered, C-02 exclusion |
+
+Open **Review details** to inspect citations and their source references.
+The demo uses the original repair-estimate text as a file. Mock results are
+fixtures for UI testing.
+
+To connect FastAPI, set these values in `frontend/.env.local` and restart Vite:
+
+```dotenv
+VITE_USE_MOCKS=false
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+Allow the Vite origin in FastAPI's CORS configuration when using separate origins.
+Leave the base URL empty for same-origin hosting. Run `npm run build` for a
+type-checked production build. See [the claims API contract](contracts/claims-api.md).
