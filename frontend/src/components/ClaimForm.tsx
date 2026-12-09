@@ -59,7 +59,7 @@ export default function ClaimForm({ pending, onSubmit, onEdit }: Props) {
       <h2>Claim details</h2>
       <fieldset disabled={pending}>
         <div className="sample-panel">
-          <label htmlFor="sample">Demo case</label>
+          <label htmlFor="sample">Sample claim</label>
           <div className="sample-actions">
             <select id="sample" value={sample} onChange={(event) => setSample(Number(event.target.value))}>
               {samples.map((item, index) => <option key={item.claim.claim_id} value={index}>{item.label}</option>)}
@@ -76,20 +76,23 @@ export default function ClaimForm({ pending, onSubmit, onEdit }: Props) {
           <label className="wide">Incident description<textarea required rows={3} value={fields.description} onChange={(event) => update('description', event.target.value)} /></label>
         </div>
         <div className="upload">
-          <label htmlFor="estimates">Repair estimate <span>Optional</span></label>
-          <p id="upload-help">Accepted files: .txt and .pdf</p>
-          <input id="estimates" aria-describedby="upload-help" ref={input} type="file" accept=".txt,.pdf" multiple onChange={(event) => {
-            const selected = Array.from(event.target.files ?? []);
-            onEdit();
-            if (selected.some((file) => !/\.(txt|pdf)$/i.test(file.name))) {
-              event.target.value = '';
-              setFiles([]);
-              setError('Choose a .txt or .pdf repair estimate.');
-              return;
-            }
-            setFiles(selected);
-            setError('');
-          }} />
+          <div className="upload-title">Repair estimate <span>Optional</span></div>
+          <p id="upload-help">TXT or PDF</p>
+          <div className="upload-control">
+            <input className="sr-only" id="estimates" aria-describedby="upload-help" ref={input} type="file" accept=".txt,.pdf" multiple onChange={(event) => {
+              const selected = Array.from(event.target.files ?? []);
+              onEdit();
+              if (selected.some((file) => !/\.(txt|pdf)$/i.test(file.name))) {
+                event.target.value = '';
+                setFiles([]);
+                setError('Choose a .txt or .pdf repair estimate.');
+                return;
+              }
+              setFiles(selected);
+              setError('');
+            }} />
+            <label className="secondary file-picker" htmlFor="estimates">Choose files</label>
+          </div>
           {files.length > 0 && <ul className="file-list">{files.map((file, index) => <li key={index}>
             <span>{file.name}</span>
             <button type="button" className="text-button" aria-label={'Remove ' + file.name} onClick={() => {
