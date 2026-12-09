@@ -74,37 +74,59 @@ Une implementation locale est acceptable. Les services suivants sont facultatifs
 
 Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
 
-## VeriClaim frontend
+## Run VeriClaim with Docker Compose
 
-From the repository root, use Node.js 20 or newer:
+With Docker and the Compose plugin installed, run this from the repository root:
+
+```sh
+make up
+```
+
+Open [http://localhost:8080](http://localhost:8080). Select a sample, click
+**Load sample claim**, then click **Analyze claim**. Docker starts FastAPI and
+serves the production React build through Nginx. Nginx forwards `/api/` requests
+to FastAPI on the Compose network. The Docker build uses live mode by default.
+
+If port 8080 is in use, run `make up VERICLAIM_PORT=8081` and open
+[http://localhost:8081](http://localhost:8081). Use `make ps` to check service
+status, `make logs` to follow logs, and `make down` to stop the services.
+Run `make help` for all targets. Without Make, use `docker compose up --build -d`.
+
+## Run VeriClaim locally
+
+Use Python 3.13 and Node.js 20 or newer. From the repository root, start FastAPI:
+
+```sh
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r backend/requirements.txt
+.venv/bin/python -m uvicorn backend.app.main:app --port 8000
+```
+
+In a second terminal, start the frontend in live mode:
 
 ```sh
 cd frontend
-npm install
-npm run dev
+npm ci
+VITE_USE_MOCKS=false VITE_API_BASE_URL=http://localhost:8000 npm run dev -- --port 5173 --strictPort
 ```
 
-Open the URL printed by Vite. Select a demo case, click **Load sample claim**,
-then click **Analyze claim**. Mock mode is on by default:
+Open http://localhost:5173. Select a case, click **Load sample claim**, then
+**Analyze claim**. Open **Review details** to see evidence and policy citations.
+The sample estimate is attached automatically where applicable. The form accepts
+one optional TXT or PDF file. To reproduce the missing-estimate variation,
+load 001, remove its estimate, and submit the claim.
 
-| Demo case | Expected result |
+| Sample | Verified live result |
 | --- | --- |
-| 001 | Covered, €1,550 eligible |
-| 002 | Needs review, unknown fraud risk |
-| 003 | Needs review, fraud-review route and two risk indicators |
-| 004 | Not covered, C-02 exclusion |
+| 001 | Covered, €1,550 eligible, clauses C-01 and C-05 |
+| 002 | Needs review, Unknown fraud risk, clause C-03 |
+| 003 | Needs review via fraud review, with amount and date contradictions, clauses C-01 and C-04 |
+| 004 | Not covered, clause C-02. Live fraud risk is Unknown while the fixture expects low. |
 
-Open **Review details** to inspect citations and their source references.
-The demo uses the original repair-estimate text as a file. Mock results are
-fixtures for UI testing.
+To enable live mode without prefixing the command each time, save the two
+environment variables in `frontend/.env.local` and restart Vite. A checkout
+without live-mode settings uses mock responses. Run `npm run build` from
+`frontend/` for a type-checked production build using the selected settings.
 
-To connect FastAPI, set these values in `frontend/.env.local` and restart Vite:
-
-```dotenv
-VITE_USE_MOCKS=false
-VITE_API_BASE_URL=http://localhost:8000
-```
-
-Allow the Vite origin in FastAPI's CORS configuration when using separate origins.
-Leave the base URL empty for same-origin hosting. Run `npm run build` for a
-type-checked production build. See [the claims API contract](contracts/claims-api.md).
+See the [API contract](contracts/claims-api.md) and
+[prototype report](output/pdf/VeriClaim-Report.pdf).

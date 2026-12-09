@@ -1,0 +1,14 @@
+.git
+.agents
+.aws
+.codex
+**/.env
+**/.env.*
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+frontend/dist
+data/raw
+data/vehide
+output
