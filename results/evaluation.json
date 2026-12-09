@@ -1,0 +1,151 @@
+{
+  "metrics": {
+    "official_cases": 4,
+    "correct_decisions": 4,
+    "correct_routes": 4,
+    "human_review_rate": 0.5,
+    "correct_fraud_risk_bands": 4,
+    "cases_with_expected_clauses": 4,
+    "valid_citations": 19,
+    "total_citations": 19,
+    "cases_with_valid_evidence_references": 4,
+    "schema_errors": 0,
+    "perturbations_passed": 9,
+    "perturbations_total": 9,
+    "latency_samples": 100,
+    "mean_processing_ms": 0.22,
+    "p95_processing_ms": 0.42,
+    "external_service_cost_per_claim": 0
+  },
+  "official_cases": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "decision": "COVERED",
+      "decision_matches": true,
+      "route": "automatic",
+      "route_matches": true,
+      "required_clauses_present": true,
+      "citation_count": 8,
+      "valid_citations": 8,
+      "all_evidence_references_valid": true,
+      "schema_error_count": 0,
+      "fraud_risk_score": 0,
+      "fraud_risk_band": "low",
+      "expected_fraud_risk_band": "low",
+      "eligible_amount_eur": 1550.0,
+      "issues": []
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "decision": "HUMAN_REVIEW",
+      "decision_matches": true,
+      "route": "human_review",
+      "route_matches": true,
+      "required_clauses_present": true,
+      "citation_count": 2,
+      "valid_citations": 2,
+      "all_evidence_references_valid": true,
+      "schema_error_count": 0,
+      "fraud_risk_score": null,
+      "fraud_risk_band": "unknown",
+      "expected_fraud_risk_band": "unknown",
+      "eligible_amount_eur": null,
+      "issues": [
+        "missing_repair_estimate"
+      ]
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "decision": "HUMAN_REVIEW",
+      "decision_matches": true,
+      "route": "fraud_review",
+      "route_matches": true,
+      "required_clauses_present": true,
+      "citation_count": 6,
+      "valid_citations": 6,
+      "all_evidence_references_valid": true,
+      "schema_error_count": 0,
+      "fraud_risk_score": 1.0,
+      "fraud_risk_band": "high",
+      "expected_fraud_risk_band": "high",
+      "eligible_amount_eur": null,
+      "issues": [
+        "material_amount_difference",
+        "estimate_predates_incident"
+      ]
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "decision": "NOT_COVERED",
+      "decision_matches": true,
+      "route": "automatic",
+      "route_matches": true,
+      "required_clauses_present": true,
+      "citation_count": 3,
+      "valid_citations": 3,
+      "all_evidence_references_valid": true,
+      "schema_error_count": 0,
+      "fraud_risk_score": 0,
+      "fraud_risk_band": "low",
+      "expected_fraud_risk_band": "low",
+      "eligible_amount_eur": null,
+      "issues": []
+    }
+  ],
+  "perturbations": [
+    {
+      "case": "missing_estimate",
+      "status": 200,
+      "decision": "HUMAN_REVIEW",
+      "passed": true
+    },
+    {
+      "case": "unknown_policy",
+      "status": 200,
+      "decision": "HUMAN_REVIEW",
+      "passed": true
+    },
+    {
+      "case": "expired_policy",
+      "status": 200,
+      "decision": "NOT_COVERED",
+      "passed": true
+    },
+    {
+      "case": "blank_estimate",
+      "status": 200,
+      "decision": "HUMAN_REVIEW",
+      "passed": true
+    },
+    {
+      "case": "ambiguous_total",
+      "status": 200,
+      "decision": "HUMAN_REVIEW",
+      "passed": true
+    },
+    {
+      "case": "wrong_repair_area",
+      "status": 200,
+      "decision": "HUMAN_REVIEW",
+      "passed": true
+    },
+    {
+      "case": "duplicate_upload",
+      "status": 422,
+      "decision": null,
+      "passed": true
+    },
+    {
+      "case": "invalid_date",
+      "status": 422,
+      "decision": null,
+      "passed": true
+    },
+    {
+      "case": "unsupported_upload",
+      "status": 415,
+      "decision": null,
+      "passed": true
+    }
+  ]
+}

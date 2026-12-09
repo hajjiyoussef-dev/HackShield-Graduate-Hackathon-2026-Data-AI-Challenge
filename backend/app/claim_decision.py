@@ -6,13 +6,19 @@ from pathlib import Path
 from time import perf_counter
 from typing import Optional
 
-from .claim_consistency import check_consistency
+from .claim_consistency import ConsistencyCheck, check_consistency
 from .claim_validation import ClaimInput
 from .estimate_parser import Estimate
 from .policy_repository import DEFAULT_POLICY_FILE, Policy
 
 
 CONTRACT_PATH = DEFAULT_POLICY_FILE.parent / "contracts" / "auto-policy-synthetic.md"
+
+
+def _mechanical_failure_excluded(incident_type, coverage):
+    return incident_type == "mechanical_failure" and set(coverage) <= {
+        "collision_damage", "third_party_liability"
+    }
 
 
 def _evidence(evidence_id, source_type, source_ref, statement, **attributes):
@@ -27,7 +33,11 @@ def _evidence(evidence_id, source_type, source_ref, statement, **attributes):
 
 
 def build_evidence_store(claim: ClaimInput, policy: Optional[Policy], estimate: Optional[Estimate]) -> dict:
-    check = check_consistency(claim, estimate)
+    # Collision-estimate checks apply only when the estimate can affect the decision.
+    if policy is not None and _mechanical_failure_excluded(claim.incident_type, policy.coverage):
+        check = ConsistencyCheck("consistent")
+    else:
+        check = check_consistency(claim, estimate)
     evidences = [
         _evidence("ev-incident", "form", "claim#/incident", claim.incident_description,
                   date=claim.incident_date.isoformat(), type=claim.incident_type),
@@ -54,6 +64,12 @@ def build_evidence_store(claim: ClaimInput, policy: Optional[Policy], estimate: 
             evidences.append(_evidence(
                 "ev-estimate-date", "pdf", estimate.date_source,
                 f"The estimate was issued on {estimate.estimate_date}.",
+            ))
+        if estimate.repair_area and estimate.repair_area_source:
+            evidences.append(_evidence(
+                "ev-estimate-repair-area", "pdf", estimate.repair_area_source,
+                f"The estimate lists these repairs: {estimate.repair_area}.",
+                repair_area=estimate.repair_area,
             ))
 
     clauses = re.findall(
@@ -114,12 +130,10 @@ def decide_claim(store: dict) -> dict:
     if policy is None:
         issues.append("policy_not_found")
         result["explanation"] = "The policy could not be verified."
-    elif incident["type"] == "mechanical_failure" and set(policy["coverage"]) <= {
-        "collision_damage", "third_party_liability"
-    }:
+    elif _mechanical_failure_excluded(incident["type"], policy["coverage"]):
         clauses = ["C-02"]
         citations.append("ev-policy")
-        result.update(decision="NOT_COVERED", route="automatic", confidence=1,
+        result.update(decision="NOT_COVERED", route="automatic", confidence=1, fraud_risk_score=0,
                       explanation="The submitted claim describes mechanical failure without an insured collision.")
     elif incident["type"] != "collision":
         issues.append("unsupported_incident_type")
@@ -135,6 +149,10 @@ def decide_claim(store: dict) -> dict:
             })
         result.update(route="fraud_review", fraud_risk_score=store["fraud"]["score"],
                       explanation="Material contradictions between the form and estimate require review.")
+    elif "repair_area_mismatch" in issues:
+        clauses = ["C-01"]
+        citations.append("ev-estimate-repair-area")
+        result["explanation"] = "The estimate lists repairs in a different area from the reported impact."
     elif issues or estimate is None or "ev-estimate-date" not in evidence:
         clauses = ["C-03"]
         result["explanation"] = "The repair estimate is missing or could not be verified."
@@ -151,6 +169,8 @@ def decide_claim(store: dict) -> dict:
             eligible = max(total - deductible, Decimal(0))
             clauses.append("C-05")
             citations.extend(["ev-declared-amount", "ev-estimate-total", "ev-estimate-date"])
+            if "ev-estimate-repair-area" in evidence:
+                citations.append("ev-estimate-repair-area")
             result.update(
                 decision="COVERED", route="automatic", confidence=1,
                 fraud_risk_score=0, eligible_amount_eur=float(eligible),

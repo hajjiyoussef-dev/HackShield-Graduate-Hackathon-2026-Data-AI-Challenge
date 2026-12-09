@@ -19,6 +19,11 @@ DATE_LINE = re.compile(
     r"(?:\s*[:\-]\s*|\s+)(?P<value>.+)$",
     re.IGNORECASE,
 )
+REPAIR_AREA_LINE = re.compile(
+    r"^(?:zone|zone réparée|zone endommagée|repair area|damage area|repair description)"
+    r"\s*[:\-]\s*(?P<value>.+)$",
+    re.IGNORECASE,
+)
 EURO_AMOUNT = re.compile(
     r"^(?:€\s*|EUR\s+)?"
     r"(?P<number>(?:\d{1,3}(?: \d{3})+|\d{1,3}(?:,\d{3})+|\d+)(?:[.,]\d{2})?)"
@@ -34,6 +39,8 @@ class Estimate:
     amount_source: Optional[str] = None
     date_source: Optional[str] = None
     issues: tuple[str, ...] = ()
+    repair_area: Optional[str] = None
+    repair_area_source: Optional[str] = None
 
 
 def _parse_amount(value: str) -> Decimal:
@@ -81,6 +88,7 @@ def parse_estimate(filename: str, content: bytes) -> Estimate:
 
     amounts: dict[Decimal, str] = {}
     dates: dict[date, str] = {}
+    repair_areas: dict[str, str] = {}
     issues = []
     for page_number, page in enumerate(pages, start=1):
         for line_number, raw_line in enumerate(page.splitlines(), start=1):
@@ -88,6 +96,9 @@ def parse_estimate(filename: str, content: bytes) -> Estimate:
             source = f"{filename}#page={page_number}&line={line_number}: {line}"
             total = TOTAL_LINE.fullmatch(line)
             issued = DATE_LINE.fullmatch(line)
+            area = REPAIR_AREA_LINE.fullmatch(line)
+            if area and area["value"].strip():
+                repair_areas.setdefault(area["value"].strip(), source)
             try:
                 if total:
                     amounts.setdefault(_parse_amount(total["value"]), source)
@@ -103,10 +114,13 @@ def parse_estimate(filename: str, content: bytes) -> Estimate:
 
     amount = next(iter(amounts)) if len(amounts) == 1 else None
     issued_on = next(iter(dates)) if len(dates) == 1 else None
+    repair_area = "; ".join(repair_areas) or None
     return Estimate(
         amount_eur=amount,
         estimate_date=issued_on,
         amount_source=amounts.get(amount),
         date_source=dates.get(issued_on),
         issues=tuple(dict.fromkeys(issues)),
+        repair_area=repair_area,
+        repair_area_source="\n".join(repair_areas.values()) or None,
     )

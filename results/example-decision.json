@@ -1,0 +1,152 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "COVERED",
+  "route": "automatic",
+  "confidence": 1,
+  "fraud_risk_score": 0,
+  "fraud_signals": [],
+  "eligible_amount_eur": 1550.0,
+  "issues": [],
+  "evidence_store": {
+    "claim_id": "CLM-SYN-001",
+    "domain": "auto",
+    "evidences": [
+      {
+        "evidence_id": "ev-incident",
+        "source_type": "form",
+        "source_ref": "claim#/incident",
+        "claim": "Lateral impact while parking.",
+        "confidence": 1,
+        "attributes": {
+          "date": "2026-11-17",
+          "type": "collision"
+        }
+      },
+      {
+        "evidence_id": "ev-declared-amount",
+        "source_type": "form",
+        "source_ref": "claim#/estimated_amount_eur",
+        "claim": "Declared estimate: EUR 1850.",
+        "confidence": 1,
+        "attributes": {
+          "amount_eur": "1850"
+        }
+      },
+      {
+        "evidence_id": "ev-policy",
+        "source_type": "contract",
+        "source_ref": "policies.json#POL-SYN-AUTO-001",
+        "claim": "Policy terms for POL-SYN-AUTO-001.",
+        "confidence": 1,
+        "attributes": {
+          "effective_from": "2026-01-01",
+          "effective_to": "2026-12-31",
+          "coverage": [
+            "collision_damage",
+            "theft",
+            "glass"
+          ],
+          "deductible_eur": "300"
+        }
+      },
+      {
+        "evidence_id": "ev-estimate-total",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#page=1&line=5: Montant total TTC: 1850 EUR",
+        "claim": "The estimate totals EUR 1850.",
+        "confidence": 1,
+        "attributes": {
+          "amount_eur": "1850"
+        }
+      },
+      {
+        "evidence_id": "ev-estimate-date",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#page=1&line=6: Date du devis: 2026-11-18",
+        "claim": "The estimate was issued on 2026-11-18.",
+        "confidence": 1,
+        "attributes": {}
+      },
+      {
+        "evidence_id": "ev-estimate-repair-area",
+        "source_type": "pdf",
+        "source_ref": "repair-estimate.txt#page=1&line=4: Zone: aile avant gauche et portiere avant gauche",
+        "claim": "The estimate lists these repairs: aile avant gauche et portiere avant gauche.",
+        "confidence": 1,
+        "attributes": {
+          "repair_area": "aile avant gauche et portiere avant gauche"
+        }
+      },
+      {
+        "evidence_id": "ev-contract-c-01",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#c-01",
+        "claim": "Collision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.",
+        "confidence": 1,
+        "attributes": {}
+      },
+      {
+        "evidence_id": "ev-contract-c-02",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#c-02",
+        "claim": "Mechanical failure without an insured collision is excluded from `collision_damage` coverage.",
+        "confidence": 1,
+        "attributes": {}
+      },
+      {
+        "evidence_id": "ev-contract-c-03",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#c-03",
+        "claim": "The claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.",
+        "confidence": 1,
+        "attributes": {}
+      },
+      {
+        "evidence_id": "ev-contract-c-04",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#c-04",
+        "claim": "Material contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.",
+        "confidence": 1,
+        "attributes": {}
+      },
+      {
+        "evidence_id": "ev-contract-c-05",
+        "source_type": "contract",
+        "source_ref": "auto-policy-synthetic.md#c-05",
+        "claim": "When a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "confidence": 1,
+        "attributes": {}
+      }
+    ],
+    "fraud": {
+      "score": 0.0,
+      "signals": []
+    },
+    "consistency": {
+      "status": "consistent",
+      "issues": []
+    }
+  },
+  "explanation": "Collision coverage applies. After the EUR 300 deductible, the eligible amount is EUR 1550.",
+  "citations": [
+    "ev-incident",
+    "ev-policy",
+    "ev-declared-amount",
+    "ev-estimate-total",
+    "ev-estimate-date",
+    "ev-estimate-repair-area",
+    "ev-contract-c-01",
+    "ev-contract-c-05"
+  ],
+  "matched_clauses": [
+    {
+      "clause_id": "C-01",
+      "evidence_id": "ev-contract-c-01"
+    },
+    {
+      "clause_id": "C-05",
+      "evidence_id": "ev-contract-c-05"
+    }
+  ],
+  "processing_time_ms": 1.03
+}

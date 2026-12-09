@@ -1,5 +1,6 @@
 """Compare the claim form with facts extracted from a repair estimate."""
 
+import re
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Literal, Optional
@@ -11,6 +12,20 @@ from .estimate_parser import Estimate
 # Prototype heuristic: a difference must exceed both tolerances.
 AMOUNT_TOLERANCE_EUR = Decimal("100")
 AMOUNT_TOLERANCE_FRACTION = Decimal("0.10")
+DAMAGE_AREAS = {
+    "left": r"\b(?:left|gauche)\b",
+    "right": r"\b(?:right|droite?)\b",
+    "front": r"\b(?:front|avant)\b",
+    "rear": r"\b(?:rear|arrière|arriere)\b",
+    "windshield": r"\b(?:windshield|windscreen|pare[\s-]brise)\b",
+}
+
+
+def _damage_areas(description: str) -> set[str]:
+    areas = {area for area, pattern in DAMAGE_AREAS.items() if re.search(pattern, description, re.I)}
+    if not areas & {"left", "right"} and re.search(r"\b(?:side|lateral|latéral|latérale)\b", description, re.I):
+        areas.update(("left", "right"))
+    return areas
 
 
 @dataclass(frozen=True)
@@ -59,9 +74,14 @@ def check_consistency(claim: ClaimInput, estimate: Optional[Estimate]) -> Consis
             estimate_source=estimate.date_source,
         ))
 
+    issues = estimate.issues
+    declared_areas = _damage_areas(claim.incident_description)
+    repair_areas = _damage_areas(estimate.repair_area or "")
+    if declared_areas and repair_areas and declared_areas.isdisjoint(repair_areas):
+        issues += ("repair_area_mismatch",)
     if conflicts:
-        issues = estimate.issues + tuple(conflict.code for conflict in conflicts)
+        issues += tuple(conflict.code for conflict in conflicts)
         return ConsistencyCheck("inconsistent", issues, tuple(conflicts))
-    if estimate.issues:
-        return ConsistencyCheck("ambiguous", estimate.issues)
+    if issues:
+        return ConsistencyCheck("ambiguous", issues)
     return ConsistencyCheck("consistent")
