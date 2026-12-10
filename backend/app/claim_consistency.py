@@ -47,6 +47,8 @@ def check_consistency(claim: ClaimInput, estimate: Optional[Estimate]) -> Consis
     """Report missing evidence and material differences between the two sources."""
     if estimate is None:
         return ConsistencyCheck("ambiguous", ("missing_repair_estimate",))
+    if "llm_estimate_needs_verification" in estimate.issues:
+        return ConsistencyCheck("ambiguous", estimate.issues)
 
     conflicts = []
     if estimate.amount_eur is not None:

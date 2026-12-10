@@ -153,6 +153,11 @@ def decide_claim(store: dict) -> dict:
         clauses = ["C-01"]
         citations.append("ev-estimate-repair-area")
         result["explanation"] = "The estimate lists repairs in a different area from the reported impact."
+    elif "llm_estimate_needs_verification" in issues:
+        clauses = ["C-03"]
+        citations.extend(evidence_id for evidence_id in ("ev-estimate-total", "ev-estimate-date")
+                         if evidence_id in evidence)
+        result["explanation"] = "A reviewer needs to verify fields extracted from the repair estimate."
     elif issues or estimate is None or "ev-estimate-date" not in evidence:
         clauses = ["C-03"]
         result["explanation"] = "The repair estimate is missing or could not be verified."

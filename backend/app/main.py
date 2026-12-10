@@ -11,6 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from .claim_decision import analyze_claim
 from .claim_validation import validate_claim
 from .estimate_parser import parse_estimate
+from .llm import model_enabled
+from .policy_rag import draft_policy_explanation
 from .policy_repository import PolicyRepository
 
 
@@ -48,5 +50,9 @@ def analyze_claim_request(
 
     policy = policies.find_by_id(claim_input.policy_id)
     result = analyze_claim(claim_input, policy, estimate)
+    if model_enabled():
+        draft = draft_policy_explanation(result)
+        if draft is not None:
+            result["generated_explanation"] = draft
     result["processing_time_ms"] = round((perf_counter() - started) * 1000, 2)
     return result
