@@ -12,6 +12,11 @@ from .estimate_parser import Estimate
 # Prototype heuristic: a difference must exceed both tolerances.
 AMOUNT_TOLERANCE_EUR = Decimal("100")
 AMOUNT_TOLERANCE_FRACTION = Decimal("0.10")
+COLLISION_DENIAL = re.compile(
+    r"\b(?:no (?:collision|crash|accident)(?: (?:occurred|happened))?(?=[.!?;\n]|$)|"
+    r"aucun(?:e)? (?:collision|accident)(?: (?:n['’]a eu lieu|ne s['’]est produit[e]?))?(?=[.!?;\n]|$))",
+    re.IGNORECASE,
+)
 DAMAGE_AREAS = {
     "left": r"\b(?:left|gauche)\b",
     "right": r"\b(?:right|droite?)\b",
@@ -45,10 +50,17 @@ class ConsistencyCheck:
 
 def check_consistency(claim: ClaimInput, estimate: Optional[Estimate]) -> ConsistencyCheck:
     """Report missing evidence and material differences between the two sources."""
+    issues = ()
+    if claim.incident_type == "collision":
+        if COLLISION_DENIAL.search(claim.incident_description):
+            issues += ("claim_denies_collision",)
+        if estimate and estimate.non_collision_source:
+            issues += ("estimate_indicates_non_collision_repairs",)
     if estimate is None:
-        return ConsistencyCheck("ambiguous", ("missing_repair_estimate",))
-    if "llm_estimate_needs_verification" in estimate.issues:
-        return ConsistencyCheck("ambiguous", estimate.issues)
+        return ConsistencyCheck("ambiguous", issues + ("missing_repair_estimate",))
+    issues += estimate.issues
+    if "llm_estimate_needs_verification" in issues:
+        return ConsistencyCheck("ambiguous", issues)
 
     conflicts = []
     if estimate.amount_eur is not None:
@@ -76,7 +88,6 @@ def check_consistency(claim: ClaimInput, estimate: Optional[Estimate]) -> Consis
             estimate_source=estimate.date_source,
         ))
 
-    issues = estimate.issues
     declared_areas = _damage_areas(claim.incident_description)
     repair_areas = _damage_areas(estimate.repair_area or "")
     if declared_areas and repair_areas and declared_areas.isdisjoint(repair_areas):

@@ -1,5 +1,6 @@
 import json
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from backend.app.claim_decision import analyze_claim
@@ -35,3 +36,27 @@ class RepairAreaTests(unittest.TestCase):
         self.assertIn("repair_area_mismatch", result["issues"])
         self.assertIn("ev-estimate-repair-area", result["citations"])
         self.assertIn("remplacement du pare-brise", estimate.repair_area_source)
+
+    def test_collision_description_denial_requires_review(self):
+        description = "Engine failed while parked. No collision occurred."
+        claim = replace(self.claim, incident_description=description)
+        estimate = parse_estimate("estimate.txt", self.estimate_text.encode("utf-8"))
+        result = analyze_claim(claim, self.policy, estimate)
+        self.assert_review_evidence(result, "claim_denies_collision", "ev-incident", "claim", description)
+
+    def test_non_collision_estimate_requires_review(self):
+        line = "Inspection: No collision damage. Estimate for routine maintenance."
+        text = f"{line}\n{self.estimate_text}"
+        estimate = parse_estimate("estimate.txt", text.encode("utf-8"))
+        result = analyze_claim(self.claim, self.policy, estimate)
+        self.assert_review_evidence(result, "estimate_indicates_non_collision_repairs",
+                                    "ev-estimate-non-collision", "source_ref", line)
+
+    def assert_review_evidence(self, result, issue, evidence_id, field, text):
+        self.assertEqual((result["decision"], result["route"]), ("HUMAN_REVIEW", "human_review"))
+        self.assertIsNone(result["eligible_amount_eur"])
+        self.assertIn(issue, result["issues"])
+        self.assertIn(evidence_id, result["citations"])
+        evidence = next(item for item in result["evidence_store"]["evidences"]
+                        if item["evidence_id"] == evidence_id)
+        self.assertIn(text, evidence[field])

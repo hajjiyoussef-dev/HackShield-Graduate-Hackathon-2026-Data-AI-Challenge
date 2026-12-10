@@ -53,6 +53,12 @@ def perturbations(claim, estimate):
         ("wrong_repair_area", claim, [("estimate.txt", estimate.replace(
             b"aile avant gauche et portiere avant gauche", b"remplacement du pare-brise"))],
          200, "HUMAN_REVIEW", "repair_area_mismatch"),
+        ("claim_denies_collision", {**claim, "incident": {
+            **claim["incident"], "description": "Engine failed while parked. No collision occurred.",
+        }}, [attachment], 200, "HUMAN_REVIEW", "claim_denies_collision"),
+        ("estimate_indicates_non_collision_repairs", claim, [("estimate.txt",
+            b"Inspection: No collision damage. Estimate for routine maintenance.\n" + estimate)],
+         200, "HUMAN_REVIEW", "estimate_indicates_non_collision_repairs"),
         ("duplicate_upload", claim, [attachment, attachment], 422, None, None),
         ("invalid_date", invalid, [attachment], 422, None, None),
         ("unsupported_upload", claim, [("photo.svg", b"<svg/>")], 415, None, None),

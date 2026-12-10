@@ -4,7 +4,7 @@
 
 ## Before presenting
 
-From the `vericlaim-team` checkout, run `make up VERICLAIM_PORT=8081` and open [VeriClaim](http://127.0.0.1:8081). Check that the app shows live mode. Keep `windshield-estimate.txt` from this folder available in the file picker. The demo uses the measured rules-based baseline and needs no model download or API key.
+From the `vericlaim-team` checkout, run `make up VERICLAIM_PORT=8081` and open [VeriClaim](http://127.0.0.1:8081). Keep `windshield-estimate.txt` from this folder available in the file picker. The demo uses the measured rules-based baseline and needs no model download or API key.
 
 ## 0:00–0:45 · Youssef · Introduce the problem
 
@@ -32,6 +32,6 @@ Show **Needs review** and `repair_area_mismatch`. Read the reported side impact 
 
 ## 4:40–5:30 · Both · Results and limits
 
-“Four of four official cases matched the expected decision, route, clauses and risk band. Nine of nine extra variations passed. All 19 decision citations resolved to evidence. These are synthetic tests. The fraud score is a review indicator, and scanned estimates still need OCR.”
+“Four of four official cases matched the expected decision, route, clauses and risk band. Eleven of eleven extra variations passed. All 19 decision citations resolved to evidence. These are synthetic tests. The fraud score is a review indicator, and scanned estimates still need OCR.”
 
 If asked for a fraud example, load and analyze `CLM-SYN-003`. In **Review details**, show the amount discrepancy and the estimate dated before the accident.

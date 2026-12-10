@@ -3,8 +3,8 @@
 ## Request
 
 `POST /api/v1/claims/analyze` accepts multipart form data. Put the JSON object
-below in the text field `claim`. Send each optional `.txt` or `.pdf` repair
-estimate as a separate part named `files`. A request may omit all files.
+below in the text field `claim`. Send at most one optional `.txt` or `.pdf` repair
+estimate as a part named `files`. Omit `files` when there is no estimate.
 The browser sets the multipart boundary.
 
 ```json
@@ -45,6 +45,6 @@ in the EvidenceStore. The frontend displays the top-level fraud risk so a null
 value is shown as **Unknown** while the starter EvidenceStore requires a numeric
 score. The frontend displays **Needs review** for both review routes.
 
-Return HTTP 422 for invalid claim fields and HTTP 415 for unsupported uploads.
+Return HTTP 422 for invalid claim fields or multiple uploads and HTTP 415 for unsupported uploads.
 Network and server failures have a retry action in the frontend. Coordinate any
 field renames or enum changes before integration.

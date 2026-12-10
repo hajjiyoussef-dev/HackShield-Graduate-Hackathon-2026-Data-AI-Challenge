@@ -10,11 +10,11 @@
     "total_citations": 19,
     "cases_with_valid_evidence_references": 4,
     "schema_errors": 0,
-    "perturbations_passed": 9,
-    "perturbations_total": 9,
+    "perturbations_passed": 11,
+    "perturbations_total": 11,
     "latency_samples": 100,
-    "mean_processing_ms": 0.22,
-    "p95_processing_ms": 0.42,
+    "mean_processing_ms": 0.43,
+    "p95_processing_ms": 0.74,
     "external_service_cost_per_claim": 0
   },
   "official_cases": [
@@ -125,6 +125,18 @@
     },
     {
       "case": "wrong_repair_area",
+      "status": 200,
+      "decision": "HUMAN_REVIEW",
+      "passed": true
+    },
+    {
+      "case": "claim_denies_collision",
+      "status": 200,
+      "decision": "HUMAN_REVIEW",
+      "passed": true
+    },
+    {
+      "case": "estimate_indicates_non_collision_repairs",
       "status": 200,
       "decision": "HUMAN_REVIEW",
       "passed": true

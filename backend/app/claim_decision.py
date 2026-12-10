@@ -65,6 +65,11 @@ def build_evidence_store(claim: ClaimInput, policy: Optional[Policy], estimate: 
                 "ev-estimate-date", "pdf", estimate.date_source,
                 f"The estimate was issued on {estimate.estimate_date}.",
             ))
+        if estimate.non_collision_source:
+            evidences.append(_evidence(
+                "ev-estimate-non-collision", "pdf", estimate.non_collision_source,
+                "The estimate describes routine maintenance or explicitly reports no collision damage.",
+            ))
         if estimate.repair_area and estimate.repair_area_source:
             evidences.append(_evidence(
                 "ev-estimate-repair-area", "pdf", estimate.repair_area_source,
@@ -126,6 +131,9 @@ def decide_claim(store: dict) -> dict:
     }
     clauses = []
     citations = ["ev-incident"]
+    estimate_conflict = "estimate_indicates_non_collision_repairs" in issues
+    if estimate_conflict:
+        citations.append("ev-estimate-non-collision")
 
     if policy is None:
         issues.append("policy_not_found")
@@ -149,6 +157,9 @@ def decide_claim(store: dict) -> dict:
             })
         result.update(route="fraud_review", fraud_risk_score=store["fraud"]["score"],
                       explanation="Material contradictions between the form and estimate require review.")
+    elif "claim_denies_collision" in issues or estimate_conflict:
+        clauses = ["C-01"]
+        result["explanation"] = "The claim or estimate contradicts the reported collision and needs human review."
     elif "repair_area_mismatch" in issues:
         clauses = ["C-01"]
         citations.append("ev-estimate-repair-area")

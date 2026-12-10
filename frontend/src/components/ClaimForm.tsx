@@ -13,7 +13,7 @@ const empty = { id: '', policy: '', date: '', type: '', amount: '', description:
 export default function ClaimForm({ pending, onSubmit, onEdit }: Props) {
   const [fields, setFields] = useState(empty);
   const [sample, setSample] = useState(0);
-  const [files, setFiles] = useState<File[]>([]);
+  const [estimate, setEstimate] = useState<File>();
   const [error, setError] = useState('');
   const input = useRef<HTMLInputElement>(null);
 
@@ -30,7 +30,7 @@ export default function ClaimForm({ pending, onSubmit, onEdit }: Props) {
       type: claim.incident.type, description: claim.incident.description,
       amount: String(claim.estimated_amount_eur),
     });
-    setFiles(withEstimate ? [sampleEstimate()] : []);
+    setEstimate(withEstimate ? sampleEstimate() : undefined);
     setError('');
     onEdit();
     if (input.current) input.current.value = '';
@@ -51,7 +51,7 @@ export default function ClaimForm({ pending, onSubmit, onEdit }: Props) {
       return;
     }
     setError('');
-    onSubmit(claim, files);
+    onSubmit(claim, estimate ? [estimate] : []);
   }
 
   return (
@@ -77,30 +77,30 @@ export default function ClaimForm({ pending, onSubmit, onEdit }: Props) {
         </div>
         <div className="upload">
           <div className="upload-title">Repair estimate <span>Optional</span></div>
-          <p id="upload-help">TXT or PDF</p>
+          <p id="upload-help">One TXT or PDF file</p>
           <div className="upload-control">
-            <input className="sr-only" id="estimates" aria-describedby="upload-help" ref={input} type="file" accept=".txt,.pdf" multiple onChange={(event) => {
-              const selected = Array.from(event.target.files ?? []);
+            <input className="sr-only" id="estimates" aria-describedby="upload-help" ref={input} type="file" accept=".txt,.pdf" onChange={(event) => {
+              const selected = event.target.files?.[0];
               onEdit();
-              if (selected.some((file) => !/\.(txt|pdf)$/i.test(file.name))) {
+              if (selected && !/\.(txt|pdf)$/i.test(selected.name)) {
                 event.target.value = '';
-                setFiles([]);
+                setEstimate(undefined);
                 setError('Choose a .txt or .pdf repair estimate.');
                 return;
               }
-              setFiles(selected);
+              setEstimate(selected);
               setError('');
             }} />
-            <label className="secondary file-picker" htmlFor="estimates">Choose files</label>
+            <label className="secondary file-picker" htmlFor="estimates">Choose file</label>
           </div>
-          {files.length > 0 && <ul className="file-list">{files.map((file, index) => <li key={index}>
-            <span>{file.name}</span>
-            <button type="button" className="text-button" aria-label={'Remove ' + file.name} onClick={() => {
-              setFiles(files.filter((_, fileIndex) => index !== fileIndex));
+          {estimate && <ul className="file-list"><li>
+            <span>{estimate.name}</span>
+            <button type="button" className="text-button" aria-label={'Remove ' + estimate.name} onClick={() => {
+              setEstimate(undefined);
               if (input.current) input.current.value = '';
               onEdit();
             }}>Remove</button>
-          </li>)}</ul>}
+          </li></ul>}
         </div>
         {error && <p className="error" role="alert">{error}</p>}
         <button className="primary" type="submit">{pending ? 'Analyzing claim…' : 'Analyze claim →'}</button>

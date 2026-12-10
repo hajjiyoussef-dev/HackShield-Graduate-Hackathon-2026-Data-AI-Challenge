@@ -26,6 +26,11 @@ REPAIR_AREA_LINE = re.compile(
     r"\s*[:\-]\s*(?P<value>.+)$",
     re.IGNORECASE,
 )
+NON_COLLISION_REPAIR = re.compile(
+    r"\b(?:no (?:collision|crash|accident)[ -]damage|routine maintenance|"
+    r"aucun dommage (?:de collision|lié à (?:la |une )?collision)|entretien courant)\b",
+    re.IGNORECASE,
+)
 EURO_AMOUNT = re.compile(
     r"^(?:€\s*|EUR\s+)?"
     r"(?P<number>(?:\d{1,3}(?: \d{3})+|\d{1,3}(?:,\d{3})+|\d+)(?:[.,]\d{2})?)"
@@ -52,6 +57,7 @@ class Estimate:
     issues: tuple[str, ...] = ()
     repair_area: Optional[str] = None
     repair_area_source: Optional[str] = None
+    non_collision_source: Optional[str] = None
 
 
 def _parse_amount(value: str) -> Decimal:
@@ -205,5 +211,7 @@ def parse_estimate(filename: str, content: bytes) -> Estimate:
         issues=tuple(dict.fromkeys(issues)),
         repair_area=repair_area,
         repair_area_source="\n".join(repair_areas.values()) or None,
+        non_collision_source=next((source for line, source in source_lines
+                                   if NON_COLLISION_REPAIR.search(line)), None),
     )
     return _model_fallback(estimate, source_lines)

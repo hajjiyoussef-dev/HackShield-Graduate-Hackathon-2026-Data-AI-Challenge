@@ -22,13 +22,13 @@ The runner sends multipart requests to the real FastAPI route using its in-proce
 | EvidenceStore schema errors | 0 across four official cases |
 | Fraud-risk band matches | 4/4 |
 | Human review, including fraud review | 2/4 (50%) |
-| Additional synthetic perturbations | 9/9 |
+| Additional synthetic perturbations | 11/11 |
 
 The covered example returns €1,550 after the €300 deductible. In the clearly excluded mechanical-failure case, the estimate stays in the EvidenceStore for traceability. The collision-estimate checks do not contribute fraud signals on that path because the estimate cannot change the exclusion. The low score reflects the checks applicable to that decision.
 
 ## How to interpret these numbers
 
-- The four official fixtures have visible development labels. The nine added cases are targeted synthetic perturbations. These checks establish behavior on the tested inputs. They do not estimate real-world accuracy.
+- The four official fixtures have visible development labels. The eleven added cases are targeted synthetic perturbations. These checks establish behavior on the tested inputs. They do not estimate real-world accuracy.
 - Citation validation checks whether references resolve and expected clauses appear. Semantic support was inspected for the covered example. There is no aggregate semantic citation metric.
 - The official cases reuse one repair estimate. The run cannot establish document extraction accuracy across layouts. The damage check uses a limited French and English vocabulary.
 - Fraud-risk bands test the prototype's routing heuristic. The fixtures contain no verified fraud outcomes for precision, recall or F1.
