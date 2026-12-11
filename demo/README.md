@@ -1,37 +1,27 @@
-# VeriClaim live demo
+# VeriClaim online demo
 
-**ft_do3so9 · Hamza Rami and Youssef Hajji · 5–6 minutes**
+Run from the repository root with Docker running.
 
-## Before presenting
+```sh
+make up VERICLAIM_PORT=8081
+```
 
-From the `vericlaim-team` checkout, run `make up VERICLAIM_PORT=8081` and open [VeriClaim](http://127.0.0.1:8081). Keep `windshield-estimate.txt` from this folder available in the file picker. The demo uses the measured rules-based baseline and needs no model download or API key.
+Open [VeriClaim](http://127.0.0.1:8081). These checks use the rules-based backend and require no model download or API key.
 
-## 0:00–0:45 · Youssef · Introduce the problem
+## Covered collision
 
-“VeriClaim receives a car insurance claim and its repair estimate. It produces a coverage outcome and shows a reviewer where the supporting facts and contract clauses came from.”
+1. Select `CLM-SYN-001`, click **Load sample claim**, and click **Analyze claim**.
+2. Verify the result is **Covered** with an eligible payment of **€1,550**.
+3. Open **Review details**. Check that the original estimate is **€1,850**, the policy deductible is **€300**, and the decision cites `C-01` and `C-05`.
 
-## 0:45–2:15 · Youssef · Show a covered claim
+## Conflicting repair estimate
 
-Select `CLM-SYN-001` and click **Load sample claim**. The sample loads the driver's account and the original estimate. Click **Analyze claim**.
+1. Keep the same claim loaded and replace the original estimate with [windshield-estimate.txt](windshield-estimate.txt).
+2. Click **Analyze claim**. Verify the result is **Needs review**.
+3. Open **Review details**. Look for `repair_area_mismatch`, clause `C-01`, and the line describing windshield replacement. The amount and date match the original estimate. The reported side impact and quoted repair area are the conflicting evidence.
 
-Show **Covered** and **€1,550**. Open **Review details** and point to `C-01` and `C-05`, the estimate line with €1,850, and the €300 deductible from the policy.
+## Fraud-review example
 
-“The date is within the policy period. The damage evidence supports the reported collision. The eligible payment is €1,850 minus €300.”
+Load `CLM-SYN-003` and click **Analyze claim**. Open **Review details** to find the amount discrepancy and the estimate dated before the incident. These indicators explain the review route.
 
-## 2:15–3:45 · Hamza · Change only the estimate
-
-Keep the same claim. Remove `repair-estimate.txt`, select `windshield-estimate.txt`, and click **Analyze claim** again. Open **Review details**.
-
-Show **Needs review** and `repair_area_mismatch`. Read the reported side impact next to the quote for windshield replacement. The date and amount are identical to the first case.
-
-“The repair description changes the result. The reviewer can see both sources and clause C-01.”
-
-## 3:45–4:40 · Hamza · Explain how it works
-
-“FastAPI extracts structured facts from the form and estimate. The EvidenceStore connects those facts to their source lines. Python reads that evidence and applies the contract rules. The optional LLM can propose missing fields for human verification or select policy quotes. We evaluated that integration with simulated model responses.”
-
-## 4:40–5:30 · Both · Results and limits
-
-“Four of four official cases matched the expected decision, route, clauses and risk band. Eleven of eleven extra variations passed. All 19 decision citations resolved to evidence. These are synthetic tests. The fraud score is a review indicator, and scanned estimates still need OCR.”
-
-If asked for a fraud example, load and analyze `CLM-SYN-003`. In **Review details**, show the amount discrepancy and the estimate dated before the accident.
+See the [evaluation summary](../results/README.md) and [submission report](../output/pdf/VeriClaim-Report.pdf) for measured results and limitations.
