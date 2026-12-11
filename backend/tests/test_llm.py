@@ -31,6 +31,14 @@ class OptionalLlmTests(unittest.TestCase):
 
     @patch("backend.app.estimate_parser.model_enabled", return_value=True)
     @patch("backend.app.estimate_parser.generate_json")
+    def test_fallback_keeps_missing_field_when_model_returns_line_zero(self, generate, enabled):
+        generate.return_value = {"amount": {"line": 0, "value": ""}}
+        result = parse_estimate("quote.txt", b"Date du devis: 2026-11-18")
+        self.assertIsNone(result.amount_eur)
+        self.assertEqual(result.issues, ("missing_estimate_amount",))
+
+    @patch("backend.app.estimate_parser.model_enabled", return_value=True)
+    @patch("backend.app.estimate_parser.generate_json")
     def test_fallback_rejects_subtotals_and_negative_amount_fragments(self, generate, enabled):
         generate.return_value = {"amount": {"line": 1, "value": "1850 EUR"}}
         for line in (b"Parts subtotal: 1850 EUR", b"Total HT: 1850 EUR", b"Credit: -1850 EUR"):
